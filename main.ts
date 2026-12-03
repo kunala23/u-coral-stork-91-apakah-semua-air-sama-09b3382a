@@ -17,7 +17,7 @@
 // twice and the two runs must agree byte for byte, so there is no
 // randomness, no clock, no network and no input to vary it.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const LINE =
@@ -48,6 +48,14 @@ if (length > MAX_CHARS) {
 // line and nothing more.
 mkdirSync(dirname(OUT_PATH), { recursive: true });
 writeFileSync(OUT_PATH, LINE, "utf8");
+
+// Read the file back and verify it is byte-identical to the line we
+// intended to write; fail loudly instead of silently shipping a
+// truncated or altered answer.
+const written = readFileSync(OUT_PATH, "utf8");
+if (written !== LINE) {
+  fail("read-back verification failed: /output/entry.txt does not match the answer line");
+}
 
 console.log(`wrote ${length} characters to ${OUT_PATH}`);
 console.log(LINE);
